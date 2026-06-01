@@ -1,0 +1,25 @@
+body{
+
+    background:#f4f4f4;
+}
+
+.quote-card{
+
+    border-radius:15px;
+
+    border:none;
+}
+
+.quote-text{
+
+    font-size:18px;
+
+    font-style:italic;
+
+    color:#444;
+}
+
+h1{
+
+    color:#6c63ff;
+}

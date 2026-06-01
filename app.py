@@ -1,0 +1,79 @@
+from flask import Flask, render_template, redirect
+import sqlite3
+import requests
+
+app = Flask(__name__)
+
+# DATABASE SETUP
+def init_db():
+
+    conn = sqlite3.connect('quotes.db')
+
+    cursor = conn.cursor()
+
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS quotes (
+
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+            quote TEXT,
+
+            author TEXT
+        )
+    ''')
+
+    conn.commit()
+    conn.close()
+
+init_db()
+
+# HOME PAGE
+@app.route('/')
+def home():
+
+    conn = sqlite3.connect('quotes.db')
+
+    cursor = conn.cursor()
+
+    cursor.execute(
+        "SELECT * FROM quotes ORDER BY id DESC"
+    )
+
+    history = cursor.fetchall()
+
+    conn.close()
+
+    return render_template(
+        'index.html',
+        history=history
+    )
+
+# FETCH QUOTE
+@app.route('/get_quote')
+def get_quote():
+
+    response = requests.get(
+        'https://api.quotable.io/random'
+    )
+
+    data = response.json()
+
+    quote = data['content']
+    author = data['author']
+
+    conn = sqlite3.connect('quotes.db')
+
+    cursor = conn.cursor()
+
+    cursor.execute(
+        "INSERT INTO quotes(quote, author) VALUES (?, ?)",
+        (quote, author)
+    )
+
+    conn.commit()
+    conn.close()
+
+    return redirect('/')
+
+if __name__ == '__main__':
+    app.run(debug=True)
